@@ -25,9 +25,9 @@ export default function ContactsScreen() {
   const [permission, setPermission] =
     useState<Contacts.ContactsPermissionResponse | null>(null);
   const [hasContacts, setHasContacts] = useState<boolean | null>(null);
-  const [contacts, setContacts] = useState<Contacts.Contact[]>([]);
+  const [contacts, setContacts] = useState<Contacts.ExistingContact[]>([]);
   const [selectedContact, setSelectedContact] =
-    useState<Contacts.Contact | null>(null);
+    useState<Contacts.ExistingContact | null>(null);
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
 
@@ -83,11 +83,7 @@ export default function ContactsScreen() {
     }
   };
 
-  const inspectContact = async (contact: Contacts.Contact) => {
-    if (!contact.id) {
-      setSelectedContact(contact);
-      return;
-    }
+  const inspectContact = async (contact: Contacts.ExistingContact) => {
     console.log("Contact: ", contact);
 
     try {
@@ -176,7 +172,7 @@ export default function ContactsScreen() {
 
         <FlatList
           data={contacts}
-          keyExtractor={(item, index) => item.id ?? `${item.name}-${index}`}
+          keyExtractor={(item) => item.id}
           contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 24 }}
           renderItem={({ item }) => (
             <Pressable
