@@ -17,6 +17,7 @@
     "expo": "~55.0.32",
     "expo-battery": "~55.0.17",
     "expo-constants": "~55.0.17",
+    "expo-contacts": "~55.0.18",
     "expo-dev-client": "~55.0.41",
     "expo-device": "~55.0.21",
     "expo-font": "~55.0.8",
