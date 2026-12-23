@@ -1,77 +1,76 @@
+import { ThemedText } from "@/components/themed-text";
 import * as Haptics from "expo-haptics";
-import { Button, StyleSheet, Text, View } from "react-native";
+import { useState } from "react";
+import { Button, ScrollView } from "react-native";
+
+const IMPACTS = [
+  { label: "Light", style: Haptics.ImpactFeedbackStyle.Light },
+  { label: "Medium", style: Haptics.ImpactFeedbackStyle.Medium },
+  { label: "Heavy", style: Haptics.ImpactFeedbackStyle.Heavy },
+] as const;
+
+const NOTIFICATIONS = [
+  { label: "Success", type: Haptics.NotificationFeedbackType.Success },
+  { label: "Warning", type: Haptics.NotificationFeedbackType.Warning },
+  { label: "Error", type: Haptics.NotificationFeedbackType.Error },
+] as const;
 
 export default function HapticsScreen() {
+  const [lastFeedback, setLastFeedback] = useState<string | null>(null);
+
+  const run = async (label: string, action: () => Promise<void>) => {
+    try {
+      await action();
+      setLastFeedback(label);
+    } catch {
+      setLastFeedback(`${label} (not supported on this device)`);
+    }
+  };
+
   return (
-    <View style={styles.container}>
-      <Text style={styles.text}>Haptics.selectionAsync</Text>
-      <View style={styles.buttonContainer}>
-        <Button title="Selection" onPress={() => Haptics.selectionAsync()} />
-      </View>
-      <Text style={styles.text}>Haptics.notificationAsync</Text>
-      <View style={styles.buttonContainer}>
+    <ScrollView contentContainerStyle={{ padding: 24, gap: 12 }}>
+      <ThemedText style={{ fontSize: 18, fontWeight: "600" }}>
+        Haptics
+      </ThemedText>
+      <ThemedText>Use sparingly — meaningful moments only.</ThemedText>
+
+      <ThemedText style={{ fontWeight: "600" }}>Selection</ThemedText>
+      <Button
+        title="selectionAsync()"
+        onPress={() => run("selectionAsync()", () => Haptics.selectionAsync())}
+      />
+
+      <ThemedText style={{ fontWeight: "600" }}>Notifications</ThemedText>
+      {NOTIFICATIONS.map((item) => (
         <Button
-          title="Success"
+          key={item.label}
+          title={`notificationAsync(${item.label})`}
           onPress={() =>
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
+            run(`notificationAsync(${item.label})`, () =>
+              Haptics.notificationAsync(item.type),
+            )
           }
         />
+      ))}
+
+      <ThemedText style={{ fontWeight: "600" }}>Impacts</ThemedText>
+      {IMPACTS.map((item) => (
         <Button
-          title="Error"
+          key={item.label}
+          title={`impactAsync(${item.label})`}
           onPress={() =>
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error)
+            run(`impactAsync(${item.label})`, () =>
+              Haptics.impactAsync(item.style),
+            )
           }
         />
-        <Button
-          title="Warning"
-          onPress={() =>
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning)
-          }
-        />
-      </View>
-      <Text style={styles.text}>Haptics.impactAsync</Text>
-      <View style={styles.buttonContainer}>
-        <Button
-          title="Light"
-          onPress={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)}
-        />
-        <Button
-          title="Medium"
-          onPress={() =>
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
-          }
-        />
-        <Button
-          title="Heavy"
-          onPress={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy)}
-        />
-        <Button
-          title="Rigid"
-          onPress={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Rigid)}
-        />
-        <Button
-          title="Soft"
-          onPress={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Soft)}
-        />
-      </View>
-    </View>
+      ))}
+
+      {lastFeedback && (
+        <ThemedText style={{ marginTop: 8 }}>
+          Last triggered: {lastFeedback}
+        </ThemedText>
+      )}
+    </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: "center",
-    paddingHorizontal: 16,
-  },
-  text: {
-    textAlign: "center",
-  },
-  buttonContainer: {
-    flexDirection: "row",
-    alignItems: "stretch",
-    marginTop: 10,
-    marginBottom: 30,
-    justifyContent: "space-between",
-  },
-});
